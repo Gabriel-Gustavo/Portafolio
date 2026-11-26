@@ -1,0 +1,37 @@
+"""Configuración leída de variables de entorno (o del archivo backend/.env)."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BACKEND_DIR / ".env")
+
+
+def _bool(name: str, default: bool) -> bool:
+    return os.getenv(name, str(default)).strip().lower() in {"1", "true", "yes", "si", "sí"}
+
+
+def _list(name: str, default: str) -> list[str]:
+    return [v.strip().rstrip("/") for v in os.getenv(name, default).split(",") if v.strip()]
+
+
+@dataclass(frozen=True)
+class Settings:
+    smtp_host: str = os.getenv("SMTP_HOST", "smtp.gmail.com")
+    smtp_port: int = int(os.getenv("SMTP_PORT", "465"))
+    smtp_user: str = os.getenv("SMTP_USER", "")
+    smtp_password: str = os.getenv("SMTP_PASSWORD", "")
+    mail_to: str = os.getenv("MAIL_TO", "")
+    mail_dry_run: bool = _bool("MAIL_DRY_RUN", True)
+    allowed_origins: tuple[str, ...] = tuple(_list("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))
+    allowed_hosts: tuple[str, ...] = tuple(_list("ALLOWED_HOSTS", "localhost,127.0.0.1"))
+    rate_limit_count: int = int(os.getenv("RATE_LIMIT_COUNT", "5"))
+    rate_limit_window: int = int(os.getenv("RATE_LIMIT_WINDOW", "600"))
+    https: bool = _bool("HTTPS", False)
+    frontend_dist: Path = Path(os.getenv("FRONTEND_DIST", str(BACKEND_DIR.parent / "frontend" / "dist")))
+
+
+settings = Settings()

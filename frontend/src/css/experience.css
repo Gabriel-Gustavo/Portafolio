@@ -1,0 +1,19 @@
+/* Experiencia */
+
+/* experiencia */
+.exp-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.employer { display: flex; align-items: center; gap: 18px; }
+.org-logo {
+  width: 72px; height: 72px; flex: none; border-radius: 16px; background: #FFFFFF; border: 1px solid var(--line);
+  display: grid; place-items: center; overflow: hidden; color: var(--brand); padding: 8px;
+}
+.org-logo:has(img) { padding: 0; border: 0; background: none; border-radius: 18px; }
+.org-logo img { width: 100%; height: 100%; object-fit: contain; }
+.org-logo svg { width: 34px; height: 34px; }
+.employer .org { color: var(--ink-soft); margin-top: 2px; }
+.employer .when { font-weight: 700; color: var(--brand-deep); font-size: .92rem; }
+.statement { font: 700 clamp(1.6rem, 3.6vw, 2.6rem)/1.15 var(--display); letter-spacing: -0.04em; margin: clamp(24px, 4vw, 36px) 0 20px; max-width: 18ch; }
+.duties { padding-left: 1.1em; color: var(--ink-soft); }
+.duties li { margin-bottom: 8px; padding-left: 4px; }
+.duties li::marker { color: var(--brand); }
+.about-actions { margin-top: 32px; }

@@ -1,0 +1,8 @@
+/* Formación */
+
+/* formación */
+.studies { list-style: none; padding: 0; }
+.studies li { display: grid; grid-template-columns: 220px 1fr; gap: 6px 48px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.studies li:first-child { border-top: 1px solid var(--line); }
+.studies .when { font-weight: 700; color: var(--brand-deep); }
+.studies p { color: var(--ink-soft); }

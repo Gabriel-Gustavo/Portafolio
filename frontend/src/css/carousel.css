@@ -1,0 +1,114 @@
+/* ---------- Experiencia: carrusel de plataformas ---------- */
+/* Los estilos base muestran el estado final de cada pantalla (así se ve sin animaciones).
+   Las animaciones arrancan desde el estado inicial cuando la pantalla está activa. */
+.slides { display: grid; }
+.slide { grid-area: 1 / 1; visibility: hidden; }
+.slide.on { visibility: visible; }
+.chip-swap { display: inline-grid; justify-items: end; }
+.chip-swap > * { grid-area: 1 / 1; }
+.v-before, .i-before, .i-low { opacity: 0; }
+.toast {
+  display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); font-weight: 700; font-size: .88rem;
+}
+.toast svg { width: 18px; height: 18px; flex: none; }
+.chip.low { background: color-mix(in srgb, var(--sand) 34%, transparent); color: var(--ink); }
+
+/* catastro */
+.cat-map { display: block; width: 100%; height: auto; }
+.cat-ground { fill: var(--paper); }
+.cat-block { fill: var(--surface); stroke: color-mix(in srgb, var(--ink-soft) 50%, transparent); stroke-width: 1; stroke-dasharray: 1; }
+.cat-parcel { fill: color-mix(in srgb, var(--brand) 40%, transparent); stroke: var(--brand-deep); stroke-width: 1.5; }
+.cat-pin path { fill: var(--sand); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: .8; }
+.cat-pin circle { fill: var(--surface); }
+.cat-street { font: 600 7px var(--body); fill: var(--ink-soft); letter-spacing: .08em; }
+.cat-card { margin-top: 12px; }
+.cat-card div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: .88rem; }
+.cat-card div:last-child { border-bottom: 0; }
+.cat-card dt { color: var(--ink-soft); }
+.cat-card dd { margin: 0; font-weight: 700; text-align: right; }
+
+/* inventario */
+.stock { list-style: none; padding: 0; margin-top: 6px; }
+.stock li {
+  display: grid; grid-template-columns: 9.6rem 1fr 2.2rem; gap: 12px; align-items: center;
+  padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: .92rem;
+}
+.stock li:last-child { border-bottom: 0; }
+.stock-name { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.stock-n { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.toner .stock-n { display: grid; justify-items: end; }
+.toner .stock-n > * { grid-area: 1 / 1; }
+.bar { display: block; height: 8px; border-radius: 999px; background: var(--brand-wash); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transform: scaleX(var(--w)); transform-origin: left; }
+@media (max-width: 640px) {
+  .stock li { grid-template-columns: 8.6rem 1fr 1.8rem; gap: 10px; font-size: .86rem; }
+}
+
+/* pestañas con barra de progreso */
+.slide-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); margin-top: 4px; }
+.slide-tab {
+  position: relative; padding: 12px 8px 16px; border: 0; background: none; cursor: pointer;
+  font: 600 .82rem/1.3 var(--body); color: var(--ink-soft); transition: color .2s;
+}
+.slide-tab:hover, .slide-tab[aria-selected="true"] { color: var(--ink); }
+.tab-progress { position: absolute; left: 10px; right: 10px; bottom: 7px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.tab-progress b { display: block; height: 100%; background: var(--brand); transform-origin: left; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* la barra dura lo mismo que la historia de cada pantalla; al terminar se pasa a la siguiente */
+  .exp.play .slide-tab[aria-selected="true"] .tab-progress b { animation: tab-progress 7.5s linear both; }
+  /* con el mouse encima se pausa todo: la historia y el avance automático */
+  @media (hover: hover) {
+    .carousel:hover .tab-progress b, .carousel:hover .slide.on * { animation-play-state: paused; }
+  }
+  .exp.play .slide.on { animation: slide-in .5s var(--ease) both; }
+  .exp.play .bar-title { animation: title-in .45s var(--ease) both; }
+
+  /* portal vecino: se cargan las tasas, se registra el pago y Automotor queda al día */
+  .exp.play .slide.on .rows li { animation: fill .5s var(--ease) both; }
+  .exp.play .slide.on .rows li:nth-child(1) { animation-delay: .35s; }
+  .exp.play .slide.on .rows li:nth-child(2) { animation-delay: .5s; }
+  .exp.play .slide.on .rows li:nth-child(3) { animation-delay: .65s; }
+  .exp.play .slide.on .v-before { animation: hide .3s 2.8s both; }
+  .exp.play .slide.on .v-after { animation: show .3s 2.8s both, chip-pop .4s 2.8s var(--ease); }
+  .exp.play .slide.on .v-toast { animation: toast-in .45s 2.9s var(--ease) both; }
+
+  /* catastro: se dibujan las manzanas, se marca la parcela, cae el pin y aparece la ficha */
+  .exp.play .slide.on .cat-block { animation: cat-draw 1s var(--ease) both; animation-delay: calc(.2s + var(--i) * .15s); }
+  .exp.play .slide.on .cat-street { animation: show .4s .9s both; }
+  .exp.play .slide.on .cat-parcel { animation: show .4s 1.6s both, parcel-pulse 1.4s 2.1s ease-in-out infinite; }
+  .exp.play .slide.on .cat-pin { animation: pin-drop .55s 2s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .exp.play .slide.on .cat-card div { animation: fill .45s var(--ease) both; }
+  .exp.play .slide.on .cat-card div:nth-child(1) { animation-delay: 2.6s; }
+  .exp.play .slide.on .cat-card div:nth-child(2) { animation-delay: 2.75s; }
+  .exp.play .slide.on .cat-card div:nth-child(3) { animation-delay: 2.9s; }
+
+  /* inventario: crecen las barras, el tóner marca stock bajo y se registra un ingreso */
+  .exp.play .slide.on .stock li { animation: fill .45s var(--ease) both; animation-delay: calc(.2s + var(--i) * .12s); }
+  .exp.play .slide.on .stock .bar i { animation: bar-grow .8s var(--ease) both; animation-delay: calc(.45s + var(--i) * .12s); }
+  .exp.play .slide.on .toner .bar i { animation: toner 3.8s var(--ease) .45s both; }
+  .exp.play .slide.on .i-low { animation: show .3s 1.3s both, hide .3s 3.3s forwards; }
+  .exp.play .slide.on .i-before { animation: hide .3s 3.3s both; }
+  .exp.play .slide.on .i-after { animation: show .3s 3.3s both; }
+  .exp.play .slide.on .chip.i-after { animation: show .3s 3.3s both, chip-pop .4s 3.3s var(--ease); }
+  .exp.play .slide.on .i-toast { animation: toast-in .45s 3.4s var(--ease) both; }
+}
+
+@keyframes tab-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(14px); } }
+@keyframes title-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hide { from { opacity: 1; } to { opacity: 0; } }
+@keyframes chip-pop { 50% { transform: scale(1.12); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes cat-draw { from { stroke-dashoffset: 1; fill-opacity: 0; } 65% { fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes parcel-pulse { 50% { fill-opacity: .45; } }
+@keyframes pin-drop { from { opacity: 0; transform: translateY(-26px); } 40% { opacity: 1; } }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+@keyframes toner {
+  0% { transform: scaleX(0); background: var(--sand); }
+  20% { transform: scaleX(.1); background: var(--sand); }
+  75% { transform: scaleX(.1); background: var(--sand); }
+  100% { transform: scaleX(.45); background: var(--brand); }
+}

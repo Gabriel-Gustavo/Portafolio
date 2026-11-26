@@ -1,0 +1,61 @@
+/* Menú hamburguesa (tablet y celular) y ajustes para celular */
+
+/* ---------- menú plegable (tablet y celular) ---------- */
+@media (max-width: 960px) {
+  .menu-toggle { display: inline-grid; }
+  /* cerrado: invisible y fuera del orden de tabulación (visibility), pero animable al abrir y cerrar */
+  .nav {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 48px -28px rgba(10, 25, 35, .5);
+    opacity: 0; visibility: hidden; transform: translateY(-10px) scale(.97); transform-origin: top right;
+    transition: opacity .22s ease, transform .3s var(--ease), visibility 0s linear .3s;
+  }
+  .nav.open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .35s var(--ease), visibility 0s; }
+  .menu li:nth-last-child(2) a { border-bottom: 0; }
+  .menu { flex-direction: column; align-items: stretch; padding: 8px var(--gutter) 16px; }
+  .menu a { padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+  .menu a::after { display: none; }
+  .menu li:last-child { padding-top: 12px; }
+  .exp-grid { grid-template-columns: 1fr; }
+  .screen { max-width: 560px; }
+  .block-head { grid-template-columns: 1fr; }
+  .about { grid-template-columns: 1fr; }
+  .photo { max-width: 340px; }
+}
+/* ---------- botón hamburguesa: tres barras que se convierten en una X ---------- */
+.burger { width: 44px; padding: 0; position: relative; }
+.burger-bars { position: relative; width: 20px; height: 14px; }
+.burger-bars span {
+  position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor;
+  transition: transform .35s var(--ease), opacity .2s ease, width .3s var(--ease);
+}
+.burger-bars span:nth-child(1) { top: 0; }
+.burger-bars span:nth-child(2) { top: 6px; width: 70%; }
+.burger-bars span:nth-child(3) { top: 12px; }
+.burger:hover .burger-bars span:nth-child(2) { width: 100%; }
+.burger[aria-expanded="true"] .burger-bars span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.burger[aria-expanded="true"] .burger-bars span:nth-child(2) { opacity: 0; transform: translateX(-8px); }
+.burger[aria-expanded="true"] .burger-bars span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* los links del menú entran uno detrás de otro al abrirlo */
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .nav.open .menu li { animation: item-in .4s var(--ease) both; animation-delay: calc(60ms + var(--i, 0) * 45ms); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav, .nav.open, .burger-bars span { transition: none; }
+}
+@keyframes item-in { from { opacity: 0; transform: translateX(-12px); } }
+
+/* ---------- celular ---------- */
+@media (max-width: 640px) {
+  .projects { grid-template-columns: 1fr; }
+  .projects .project:last-child { grid-column: auto; }
+  .studies li { grid-template-columns: 1fr; }
+  .rows li { grid-template-columns: 1fr auto; }
+  .rows .amt { display: none; }
+  .actions .btn { flex: 1 1 100%; }
+  .photo { max-width: none; margin-right: 18px; }
+  .facts { grid-template-columns: 1fr 1fr; }
+  .skill { padding: 8px 14px 8px 10px; }
+  .skill img { width: 24px; height: 24px; }
+}

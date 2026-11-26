@@ -1,0 +1,38 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-11-26T16:27:56.899Z",
+        "reason": "Claude: CV must use Arial for ATS parsing, chosen deliberately for the user's ATS request"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-11-26T16:27:57.016Z",
+        "reason": "Claude: deliberate body face paired with Bricolage Grotesque display in the portfolio design plan"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/prototipo/index.html"
+        ],
+        "createdAt": "2026-11-26T16:27:57.133Z",
+        "reason": "Claude: flagged .contact is a full-bleed band; text sits in .wrap with >=16px side gutter and >=64px vertical padding, verified in screenshots at 375/768/1280"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "docs/prototipo/index.html"
+        ],
+        "createdAt": "2026-11-26T16:42:45.325Z",
+        "reason": "user confirmed: user explicitly asked for a skills marquee with logos; pauses on hover and becomes a static grid under reduced motion"
+      }
+    ]
+  }
+}

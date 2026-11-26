@@ -1,0 +1,49 @@
+/* Variables de color (claro y oscuro), reset y tipografía */
+
+:root {
+  --paper: #F4F7F9;
+  --surface: #FFFFFF;
+  --ink: #142A36;
+  --ink-soft: #4C6170;
+  --line: #D3DEE5;
+  --brand: #517891;
+  --brand-deep: #3A5A6E;
+  --brand-wash: #E2ECF1;
+  --on-brand: #FFFFFF;
+  --sand: #E0A458;
+  --ok: #2E8B62;
+  --display: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --body: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --wrap: 1120px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1E27; --surface: #162A36; --ink: #E7EEF2; --ink-soft: #A7BAC6; --line: #284050;
+    --brand: #8FB3C8; --brand-deep: #B5CFDD; --brand-wash: #1C3442; --on-brand: #0F1E27; --ok: #5CC796;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1E27; --surface: #162A36; --ink: #E7EEF2; --ink-soft: #A7BAC6; --line: #284050;
+  --brand: #8FB3C8; --brand-deep: #B5CFDD; --brand-wash: #1C3442; --on-brand: #0F1E27; --ok: #5CC796;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 1rem/1.75 var(--body); overflow-x: hidden; }
+a { color: inherit; }
+img, svg { display: block; max-width: 100%; }
+.wrap { width: min(100% - 2 * var(--gutter), var(--wrap)); margin-inline: auto; }
+:focus-visible { outline: 3px solid var(--sand); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 10px 14px; z-index: 50; }
+.skip:focus { left: 8px; }
+
+h1, h2, h3 { font-family: var(--display); line-height: 1.12; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.7rem, 3.8vw, 2.6rem); font-weight: 700; max-width: 20ch; }
+h3 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.lead { color: var(--ink-soft); max-width: 60ch; }

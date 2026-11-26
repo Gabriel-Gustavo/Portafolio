@@ -1,0 +1,28 @@
+/* Animaciones de entrada y movimiento reducido */
+
+/* ---------- animaciones ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .exp:not(.play) .exp-copy > *, .js .exp:not(.play) .screen { opacity: 0; }
+  .exp.play .exp-copy > * { animation: rise .8s var(--ease) both; }
+  .exp-copy > :nth-child(2) { animation-delay: .1s; }
+  .exp-copy > :nth-child(3) { animation-delay: .2s; }
+  .exp.play .screen { animation: float-in 1s .25s var(--ease) both; }
+
+  .marquee-track { animation: scroll 38s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+  .js .reveal.in { opacity: 1; transform: none; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes float-in { from { opacity: 0; transform: translateY(30px) rotate(1.5deg); } }
+@keyframes fill { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes blink { 50% { background: color-mix(in srgb, var(--sand) 50%, transparent); } }
+@keyframes scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee { -webkit-mask-image: none; mask-image: none; }
+  .marquee-track { width: auto; justify-content: center; }
+  .skills { flex-wrap: wrap; justify-content: center; padding-inline: var(--gutter); }
+  .skills[aria-hidden="true"] { display: none; }
+}

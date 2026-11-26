@@ -1,0 +1,19 @@
+# secretos
+.env
+.env.*
+!.env.example
+
+# dependencias y compilados
+node_modules/
+frontend/dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# salidas del buscador de ofertas (datos personales)
+buscador/salida/
+
+# sistema
+.DS_Store
+Thumbs.db

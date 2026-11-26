@@ -1,0 +1,40 @@
+/* Barra superior, navegación y botón de tema */
+
+/* ---------- barra superior ---------- */
+.top { position: sticky; top: 0; z-index: 20; padding: 12px 0; height: 88px; }
+.top .wrap {
+  position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px;
+  padding: 0 10px 0 12px; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px);
+  transition: box-shadow .3s, background .3s;
+}
+.top.scrolled .wrap { background: color-mix(in srgb, var(--surface) 82%, transparent); box-shadow: 0 16px 40px -24px rgba(10, 25, 35, .45); }
+.brand { display: flex; align-items: center; padding: 8px 10px; text-decoration: none; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; white-space: nowrap; }
+.menu { display: flex; align-items: center; gap: 2px; list-style: none; padding: 0; }
+.menu a {
+  position: relative; display: block; padding: 10px 12px; text-decoration: none;
+  color: var(--ink-soft); font-weight: 600; white-space: nowrap; transition: color .2s;
+}
+.menu a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 2px; background: var(--brand);
+  transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease);
+}
+.menu a:hover, .menu a.active { color: var(--ink); }
+.menu a:hover::after, .menu a.active::after { transform: scaleX(1); }
+.tool {
+  min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; font: 600 .95rem var(--body);
+  display: inline-grid; place-items: center; padding: 0 14px; white-space: nowrap;
+}
+.menu-toggle { display: none; }
+
+/* ---------- botón de tema (sol / luna) ---------- */
+.theme-btn { padding: 0; width: 44px; }
+.theme-btn svg { width: 20px; height: 20px; }
+.theme-icon { display: grid; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-icon { animation: icon-in .45s var(--ease); }
+}
+@keyframes icon-in { from { opacity: 0; transform: rotate(-90deg) scale(.6); } }
