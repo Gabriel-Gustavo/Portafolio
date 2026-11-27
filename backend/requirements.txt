@@ -1,5 +1,3 @@
-fastapi>=0.115,<1
+-r ../requirements.txt
+# servidor para correr el backend en tu compu o en un servidor propio (Vercel no lo necesita)
 uvicorn[standard]>=0.32,<1
-python-multipart>=0.0.20
-email-validator>=2.2,<3
-python-dotenv>=1.0,<2

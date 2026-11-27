@@ -58,18 +58,30 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 class BodySizeLimitMiddleware(BaseHTTPMiddleware):
     """Corta los pedidos a /api más grandes que el máximo antes de leerlos."""
 
-    def __init__(self, app, max_bytes: int):
+    def __init__(self, app, max_bytes: int, require_length: bool = True):
         super().__init__(app)
         self.max_bytes = max_bytes
+        # en Vercel la plataforma ya limita el pedido (4,5 MB) y puede no reenviar Content-Length
+        self.require_length = require_length
 
     async def dispatch(self, request: Request, call_next):
         if request.method == "POST" and request.url.path.startswith("/api/"):
             length = request.headers.get("content-length")
             if length is None:
-                return JSONResponse({"error": "Falta el tamaño del pedido."}, status_code=411)
-            if not length.isdigit() or int(length) > self.max_bytes:
-                return JSONResponse({"error": "El envío es demasiado grande (máximo 5 MB de adjunto)."}, status_code=413)
+                if self.require_length:
+                    return JSONResponse({"error": "Falta el tamaño del pedido."}, status_code=411)
+            elif not length.isdigit() or int(length) > self.max_bytes:
+                return JSONResponse({"error": "El envío es demasiado grande (máximo 4 MB de adjunto)."}, status_code=413)
         return await call_next(request)
+
+
+def client_ip(request: Request, trust_proxy: bool) -> str:
+    """IP del visitante. Detrás de un proxy confiable (Vercel) viene en sus encabezados."""
+    if trust_proxy:
+        real = request.headers.get("x-real-ip") or request.headers.get("x-forwarded-for", "").split(",")[0]
+        if real.strip():
+            return real.strip()
+    return request.client.host if request.client else "desconocida"
 
 
 def origin_allowed(request: Request, allowed_origins: tuple[str, ...]) -> bool:
@@ -85,7 +97,9 @@ def origin_allowed(request: Request, allowed_origins: tuple[str, ...]) -> bool:
     origin = origin.rstrip("/")
     if origin in allowed_origins:
         return True
-    return urlsplit(origin).netloc == request.headers.get("host", "")
+    # mismo sitio: el Origin coincide con el dominio pedido (o con el que reenvía el proxy de Vercel)
+    hosts = {request.headers.get("host", ""), request.headers.get("x-forwarded-host", "")} - {""}
+    return urlsplit(origin).netloc in hosts
 
 
 class RateLimiter:

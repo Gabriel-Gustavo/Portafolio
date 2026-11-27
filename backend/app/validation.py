@@ -13,7 +13,8 @@ from dataclasses import dataclass
 
 from email_validator import EmailNotValidError, validate_email
 
-MAX_FILE_BYTES = 5 * 1024 * 1024
+# Vercel acepta hasta 4,5 MB por pedido: el adjunto puede pesar hasta 4 MB
+MAX_FILE_BYTES = 4 * 1024 * 1024
 
 NAME_MIN, NAME_MAX = 2, 100
 MESSAGE_MIN, MESSAGE_MAX = 10, 5000
@@ -109,7 +110,7 @@ def _is_safe_docx(data: bytes) -> bool:
 
 def validate_attachment(filename: str, data: bytes) -> Attachment:
     if len(data) > MAX_FILE_BYTES:
-        raise ValidationError("El archivo pesa más de 5 MB. Elegí uno más liviano.")
+        raise ValidationError("El archivo pesa más de 4 MB. Elegí uno más liviano.")
     if not data:
         raise ValidationError("El archivo adjunto está vacío.")
 

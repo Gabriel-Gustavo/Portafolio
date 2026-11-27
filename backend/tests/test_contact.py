@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 
 from app import main
 from app.config import settings as base_settings
+from app.security import BodySizeLimitMiddleware, client_ip
+from app.validation import MAX_FILE_BYTES
 
 ORIGIN = "http://localhost:5173"
 VALID = {"nombre": "Ana Pérez", "email": "ana@example.com", "telefono": "+54 9 11 1234-5678", "mensaje": "Hola, tengo una búsqueda abierta."}
@@ -66,11 +68,16 @@ def test_rechaza_archivos_peligrosos(client, sent, name, content):
     assert not sent
 
 
-def test_archivo_apenas_mayor_a_5mb(client, sent):
-    big = b"%PDF-" + b"0" * (5 * 1024 * 1024)
+def test_archivo_apenas_mayor_al_limite(client, sent):
+    big = b"%PDF-" + b"0" * MAX_FILE_BYTES
     r = client.post("/api/contact", data=VALID, files={"adjunto": ("cv.pdf", big)})
-    assert r.status_code == 422 and "5 MB" in r.json()["error"]
+    assert r.status_code == 422 and "4 MB" in r.json()["error"]
     assert not sent
+
+
+def test_adjunto_de_casi_4mb_entra(client, sent):
+    ok = b"%PDF-" + b"0" * (MAX_FILE_BYTES - 10)
+    assert client.post("/api/contact", data=VALID, files={"adjunto": ("cv.pdf", ok)}).status_code == 200
 
 
 def test_pedido_enorme_se_corta_antes_de_leerlo(client):
@@ -132,3 +139,66 @@ def test_host_no_permitido(sent):
 def test_sin_documentacion_publica(client):
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
+
+
+# ---------- comportamiento en Vercel ----------
+
+def vercel_client(sent_list):
+    s = replace(base_settings, allowed_origins=(), allowed_hosts=("*.vercel.app",), on_vercel=True,
+                trust_proxy=True, https=True, rate_limit_count=2)
+    return TestClient(main.create_app(s), base_url="https://portafolio.vercel.app")
+
+
+def test_vercel_mismo_sitio_y_https(sent):
+    c = vercel_client(sent)
+    r = c.post("/api/contact", data=VALID, headers={"Origin": "https://portafolio.vercel.app"})
+    assert r.status_code == 200 and len(sent) == 1
+    assert "max-age" in r.headers["strict-transport-security"]
+
+
+def test_vercel_rechaza_otro_sitio(sent):
+    c = vercel_client(sent)
+    r = c.post("/api/contact", data=VALID, headers={"Origin": "https://otro.vercel.app"})
+    assert r.status_code == 403 and not sent
+
+
+def test_vercel_limite_por_ip_real(sent):
+    c = vercel_client(sent)
+    h = {"Origin": "https://portafolio.vercel.app", "X-Real-IP": "200.1.1.1"}
+    codes = [c.post("/api/contact", data=VALID, headers=h).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+    # otro visitante no queda bloqueado por el anterior
+    h2 = {**h, "X-Real-IP": "200.2.2.2"}
+    assert c.post("/api/contact", data=VALID, headers=h2).status_code == 200
+
+
+def test_client_ip_sin_proxy_ignora_encabezados():
+    class R:
+        headers = {"x-real-ip": "1.2.3.4"}
+        class client: host = "9.9.9.9"
+    assert client_ip(R, trust_proxy=False) == "9.9.9.9"
+    assert client_ip(R, trust_proxy=True) == "1.2.3.4"
+
+
+def test_sin_content_length_solo_se_acepta_en_vercel():
+    import asyncio
+    from starlette.requests import Request
+    from starlette.responses import PlainTextResponse
+
+    async def run(require):
+        mw = BodySizeLimitMiddleware(None, max_bytes=10, require_length=require)
+        scope = {"type": "http", "method": "POST", "path": "/api/contact", "headers": [], "query_string": b""}
+        async def nxt(_): return PlainTextResponse("ok")
+        return (await mw.dispatch(Request(scope), nxt)).status_code
+
+    assert asyncio.run(run(True)) == 411
+    assert asyncio.run(run(False)) == 200
+
+
+def test_entrada_de_vercel_importa_la_app():
+    import importlib.util, pathlib
+    path = pathlib.Path(__file__).resolve().parents[2] / "api" / "index.py"
+    spec = importlib.util.spec_from_file_location("vercel_index", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.app.title == "Portafolio"

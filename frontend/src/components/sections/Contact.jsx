@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ContactCircuit from '../effects/ContactCircuit.jsx';
 
 // Mismos límites que valida el backend (backend/app/validation.py).
-const MAX_MB = 5;
+const MAX_MB = 4;
 const ACCEPT = '.pdf,.docx,.png,.jpg,.jpeg';
 const ALLOWED_EXT = ACCEPT.split(',');
 // tiempo mínimo de la animación de envío, para que no sea un parpadeo si el servidor responde al instante

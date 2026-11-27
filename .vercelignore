@@ -1,0 +1,12 @@
+# Lo que no hace falta subir a Vercel (además de lo que ya ignora .gitignore)
+backend/.venv
+backend/.env
+backend/tests
+**/__pycache__
+**/node_modules
+frontend/dist
+buscador
+cv
+docs
+.claude
+.impeccable

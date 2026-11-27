@@ -1,0 +1,6 @@
+# Dependencias del backend que instala Vercel para la función de /api.
+# Para trabajar en tu compu usá backend/requirements-dev.txt (incluye este archivo).
+fastapi>=0.115,<1
+python-multipart>=0.0.20
+email-validator>=2.2,<3
+python-dotenv>=1.0,<2

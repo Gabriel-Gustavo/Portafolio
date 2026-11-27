@@ -32,13 +32,16 @@ Portafolio/
 │   │   ├── mailer.py             armado y envío del mail por SMTP
 │   │   └── security.py           encabezados de seguridad, límites y control de origen
 │   ├── tests/                    pruebas automáticas
-│   ├── requirements.txt
+│   ├── requirements.txt          dependencias para tu compu (incluye las de la raíz + uvicorn)
 │   └── .env.example              plantilla del .env (el .env real no se sube)
 ├── cv/                           CV en HTML y PDF (versión ATS)
 ├── buscador/                     script personal de búsqueda de ofertas
 ├── docs/
 │   ├── GUIA.md                   guía de CV, LinkedIn y búsqueda de empleo
 │   └── prototipo/                prototipo aprobado en un solo HTML (solo referencia)
+├── api/index.py                  función de Vercel: expone el backend en /api
+├── vercel.json                   configuración de Vercel (build, /api y encabezados de seguridad)
+├── requirements.txt              dependencias de Python que instala Vercel
 ├── PRODUCT.md                    contexto del producto
 └── README.md
 ```
@@ -106,7 +109,41 @@ cd C:\WEBSITES\Portafolio\backend; .\.venv\Scripts\python -m pytest -q
 
 El mail llega desde tu propia cuenta. Al responderlo, la respuesta va al email que dejó el visitante, porque ese email va en el campo Reply-To.
 
-## Publicar
+## Publicar en Vercel (recomendado)
+
+El repo ya está preparado para Vercel:
+- `vercel.json` compila el React, sirve `frontend/dist` y manda todo `/api/*` a la función de Python.
+- `api/index.py` es esa función: expone la misma app de FastAPI que corre en local.
+- `requirements.txt` (en la raíz) son las dependencias que instala Vercel.
+
+Pasos:
+
+1. Subí los cambios a GitHub (`git push`).
+2. Entrá a https://vercel.com con tu cuenta de GitHub, elegí **Add New > Project** e importá el repo `Portafolio`.
+3. En la pantalla de configuración dejá todo como viene: el preset en **Other**, el Root Directory vacío (`./`) y sin cambiar los comandos, porque los toma de `vercel.json`.
+4. Abrí **Environment Variables** y cargá:
+   | Nombre | Valor |
+   | --- | --- |
+   | `SMTP_USER` | tu Gmail |
+   | `SMTP_PASSWORD` | la contraseña de aplicación de 16 letras |
+   | `MAIL_TO` | el mail donde querés recibir los mensajes |
+5. Tocá **Deploy**. En uno o dos minutos te da la dirección, por ejemplo `https://portafolio-xxxx.vercel.app`.
+6. Probá el formulario en esa dirección y fijate que te llegue el mail.
+
+En Vercel no hace falta configurar nada más:
+- `MAIL_DRY_RUN` ya es `false`, así que los mails se envían de verdad.
+- `HTTPS` está activado.
+- Se aceptan los dominios `*.vercel.app` y el dominio propio que configures en Vercel.
+
+Cada `git push` a `main` vuelve a publicar solo. Si cambiás una variable, en **Deployments** tocá **Redeploy** para que la tome.
+
+Si el formulario da error, en Vercel entrá a tu proyecto > **Logs**: ahí se ve el motivo. Por ejemplo, si falta una variable, el log dice "Falta configurar SMTP_USER, SMTP_PASSWORD o MAIL_TO".
+
+**Diferencias con correr en un servidor propio:**
+- **Adjunto:** el máximo es de 4 MB, porque Vercel acepta hasta 4,5 MB por pedido.
+- **Límite por IP:** se guarda en la memoria de cada instancia de la función. Frena ráfagas de un mismo visitante, pero no es un contador global. La trampa para bots y el control de origen siguen activos.
+
+## Publicar en un servidor propio
 
 En el servidor:
 
@@ -132,13 +169,13 @@ En el servidor:
   - Solo se aceptan PDF, DOCX, PNG y JPG.
   - Se rechazan los `.docx` con macros y los `.doc` viejos.
   - El nombre del archivo se limpia, para que no pueda usarse en ataques de rutas como `../`.
-- **Tamaño:** el adjunto puede pesar hasta 5 MB. Si el pedido completo es más grande, se corta antes de leerlo.
+- **Tamaño:** el adjunto puede pesar hasta 4 MB. Si el pedido completo es más grande, se corta antes de leerlo.
 - **El mail:** es de texto plano, así que el contenido del visitante nunca se interpreta como HTML.
 
 **Abuso del formulario**
 - **Límite por IP:** se aceptan 5 envíos cada 10 minutos; se configura en `.env`.
 - **Honeypot:** un campo invisible que solo completan los bots. Si viene lleno, el envío se descarta en silencio.
-- **Origen:** solo se aceptan envíos desde los dominios configurados en `ALLOWED_ORIGINS`.
+- **Origen:** solo se aceptan envíos desde el propio sitio o desde los dominios configurados en `ALLOWED_ORIGINS`.
 
 **Encabezados HTTP**
 - **Content-Security-Policy estricta:** solo se ejecuta JavaScript del propio sitio; no hay scripts inline.
@@ -147,5 +184,6 @@ En el servidor:
 - **Información interna:** no hay `/docs` ni `/openapi.json` públicos, el servidor no se identifica, y los errores nunca muestran detalles internos.
 
 **Secretos**
-- La contraseña de Gmail vive solo en `backend/.env`, que está en `.gitignore`.
+- La contraseña de Gmail vive solo en `backend/.env` (en tu compu) y en las Environment Variables de Vercel. El `.env` está en `.gitignore` y en `.vercelignore`.
+- En Vercel, los encabezados de seguridad del sitio están en `vercel.json`; los de `/api` los pone el backend.
 - Si alguna vez se sube a git por error, revocá la contraseña de aplicación y creá otra.

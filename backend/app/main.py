@@ -17,7 +17,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, settings as default_settings
 from .mailer import MailError, build_email, send_email
-from .security import BodySizeLimitMiddleware, RateLimiter, SecurityHeadersMiddleware, origin_allowed
+from .security import BodySizeLimitMiddleware, RateLimiter, SecurityHeadersMiddleware, client_ip, origin_allowed
 from .validation import MAX_FILE_BYTES, ValidationError, validate_attachment, validate_message
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -37,7 +37,7 @@ def create_app(settings: Settings = default_settings) -> FastAPI:
     limiter = RateLimiter(settings.rate_limit_count, settings.rate_limit_window)
 
     # el último que se agrega es el primero que recibe el pedido
-    app.add_middleware(BodySizeLimitMiddleware, max_bytes=MAX_BODY_BYTES)
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=MAX_BODY_BYTES, require_length=not settings.on_vercel)
     if settings.allowed_origins:
         app.add_middleware(
             CORSMiddleware,
@@ -82,8 +82,7 @@ def create_app(settings: Settings = default_settings) -> FastAPI:
         if not origin_allowed(request, settings.allowed_origins):
             return error("Origen no permitido.", 403)
 
-        ip = request.client.host if request.client else "desconocida"
-        if not limiter.allow(ip):
+        if not limiter.allow(client_ip(request, settings.trust_proxy)):
             return error("Mandaste varios mensajes seguidos. Esperá unos minutos y probá de nuevo.", 429)
 
         # trampa para bots: se responde como si estuviera todo bien, pero no se envía nada
@@ -113,9 +112,10 @@ def create_app(settings: Settings = default_settings) -> FastAPI:
         return {"ok": True}
 
     # el sitio compilado (frontend/dist) se sirve desde la raíz, después de las rutas de la API
+    # (en Vercel el sitio lo sirve Vercel directamente y esta función solo atiende /api)
     if settings.frontend_dist.is_dir():
         app.mount("/", StaticFiles(directory=settings.frontend_dist, html=True), name="site")
-    else:
+    elif not settings.on_vercel:
         log.warning("No se encontró %s: corré `npm run build` en frontend para servir el sitio.", settings.frontend_dist)
 
     return app
